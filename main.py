@@ -125,6 +125,10 @@ def draw_room(d):
         line(d, [(0, 764 + i * 54), (1024, 764 + i * 54)], 3, fill=FLOOR_DARK)
     # Baseboard.
     d.rectangle([0, s(700), W, s(724)], fill=(226, 232, 222))
+    # Soft contact shadows ground the cat and the fallen pot, so
+    # both read as sitting on the floor rather than pasted on it.
+    ellipse(d, (205, 905, 545, 990), fill=FLOOR_DARK)
+    ellipse(d, (565, 850, 975, 970), fill=FLOOR_DARK)
 
 
 def draw_crime_scene(d):
@@ -187,6 +191,11 @@ def draw_cat(d):
     ellipse(d, (588, 748, 662, 808), fill=CREAM)  # paw on the pot
     for x in (608, 630):
         line(d, [(x, 762), (x + 6, 792)], 5, fill=GINGER_DARK)
+    # Mud on the trophy paw: the one piece of evidence he is
+    # proudly holding up for inspection.
+    for cx, cy, r in ((606, 786, 11), (632, 796, 9), (646, 774, 7)):
+        ellipse(d, (cx - r, cy - r // 2, cx + r, cy + r // 2),
+                fill=SOIL)
     # Ears: relaxed triangles, pink inside.
     poly(d, [(272, 395), (292, 255), (372, 340)], fill=GINGER)
     poly(d, [(468, 395), (448, 255), (368, 340)], fill=GINGER)
@@ -250,6 +259,8 @@ def main(argv):
     data = buffer.getvalue()
     if "--selftest" in argv:
         assert img.size == (SIZE, SIZE), img.size
+        assert img.mode == "RGB", img.mode
+        assert data.startswith(b"\x89PNG\r\n\x1a\n"), "not a PNG"
         assert len(data) <= 1024 * 1024, len(data)
         again = io.BytesIO()
         render().save(again, format="PNG", optimize=True)
